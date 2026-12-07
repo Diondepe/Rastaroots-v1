@@ -82,6 +82,19 @@
   // catch links added later (menus, popups)
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href*="' + SHOP + '"]');
-    if (a) tag(a);
+    if (!a) return;
+    tag(a);
+    // Google Analytics: record the buy click with its source, so GA reports show
+    // which channel (and which page) sends people to the shop.
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'shop_click', {
+        click_source: attr.s,
+        click_medium: attr.m || 'none',
+        click_campaign: attr.c || '(none)',
+        click_page: page,
+        link_url: a.href,
+        transport_type: 'beacon'
+      });
+    }
   }, true);
 })();
