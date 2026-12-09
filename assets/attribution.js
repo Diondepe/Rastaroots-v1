@@ -60,17 +60,30 @@
     attr = stored || { s: 'direct', m: 'none' };
   }
 
+  var fbclid = q.get('fbclid');
+  try {
+    if (fbclid) sessionStorage.setItem('rrFbclid', fbclid);
+    else fbclid = sessionStorage.getItem('rrFbclid');
+  } catch (e) {}
+
   // 2. Tag every link into the shop
   var page = (location.pathname.replace(/^\/|\.html$/g, '') || 'home').slice(0, 60);
   function tag(a) {
     var u;
     try { u = new URL(a.href); } catch (e) { return; }
-    if (u.hostname !== SHOP || u.searchParams.get('utm_source')) return;
-    u.searchParams.set('utm_source', attr.s);
-    u.searchParams.set('utm_medium', attr.m || 'none');
-    if (attr.c) u.searchParams.set('utm_campaign', attr.c);
-    // content = the original post/link (if tagged) + the site page the buy click came from
-    u.searchParams.set('utm_content', (attr.t ? attr.t + '__' : '') + 'site-' + page);
+    if (u.hostname !== SHOP) return;
+    if (!u.searchParams.get('utm_source')) {
+      u.searchParams.set('utm_source', attr.s);
+      u.searchParams.set('utm_medium', attr.m || 'none');
+      if (attr.c) u.searchParams.set('utm_campaign', attr.c);
+      // content = the original post/link (if tagged) + the site page the buy click came from
+      u.searchParams.set('utm_content', (attr.t ? attr.t + '__' : '') + 'site-' + page);
+    }
+    // Meta ad clicks: pass the click id on to the shop so the sale can be matched to
+    // the ad, but only if the visitor allowed marketing cookies.
+    if (fbclid && typeof window.rrAdsAllowed === 'function' && window.rrAdsAllowed()) {
+      u.searchParams.set('fbclid', fbclid);
+    }
     a.href = u.toString();
   }
   function tagAll() {
@@ -95,6 +108,10 @@
         link_url: a.href,
         transport_type: 'beacon'
       });
+    }
+    // Meta pixel (only loaded if marketing cookies were allowed)
+    if (typeof window.fbq === 'function') {
+      window.fbq('trackCustom', 'ShopClick', { source: attr.s, page: page });
     }
   }, true);
 })();
