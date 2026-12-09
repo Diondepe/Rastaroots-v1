@@ -7,7 +7,7 @@
    Choices are stored in localStorage: rrCookieConsent and rrAdsConsent
    (granted | denied). */
 (function () {
-  var META_PIXEL_ID = '';
+  var META_PIXEL_ID = '1515470027314697';
   var KEY = 'rrCookieConsent';
   var ADS = 'rrAdsConsent';
   function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
